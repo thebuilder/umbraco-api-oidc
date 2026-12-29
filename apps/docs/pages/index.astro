@@ -3,7 +3,7 @@
 import PageLayout from "blume/components/layout/PageLayout.astro";
 import data from "blume:data";
 import { loadUmbracoPackages } from "@thebuilder/umbraco-docs";
-import { EcosystemSection, InstallCommand, LandingHero, LandingRoot } from "@thebuilder/umbraco-docs/astro";
+import { EcosystemSection, InstallCommand, LandingFooter, LandingHero, LandingRoot } from "@thebuilder/umbraco-docs/astro";
 import HeroParticles from "@thebuilder/umbraco-docs/components/HeroParticles";
 import CodeBlock from "blume/components/content/CodeBlock.astro";
 
@@ -16,7 +16,6 @@ const ecosystemPackages = await loadUmbracoPackages();
 
 const { config } = data;
 const installCommand = "dotnet add package TheBuilder.ApiOidc";
-const repoUrl = apiOidcPackage.links.github;
 const configExample = `"ApiOidc": {
   "Issuers": [
     { "Preset": "Vercel", "Team": "acme" }
@@ -71,11 +70,11 @@ const features = [
       accent="instead of a shared API key."
       description="Vercel, GitHub Actions, Azure, Google Cloud, AWS and GitLab give each workload a short-lived, signed token. Umbraco accepts it on the Delivery API and on the endpoints you choose."
       compatibility={apiOidcPackage.compatibility}
+      github={apiOidcPackage.links.github}
     >
       <HeroParticles slot="background" logo="/logo-mark.svg" />
       <Fragment slot="actions">
         <a class="button button--primary" href="/quickstart">Get started</a>
-        <a class="button button--secondary" href={repoUrl} rel="noopener">View on GitHub</a>
       </Fragment>
       <InstallCommand slot="install" command={installCommand} />
     </LandingHero>
@@ -132,16 +131,5 @@ const features = [
     />
   </LandingRoot>
 
-  <footer class="home-footer" slot="footer">
-    <div class="shell home-footer__inner">
-      <div>
-        <strong>API OIDC</strong>
-        <span>MIT licensed · built by <a href="https://github.com/thebuilder" rel="noopener">thebuilder</a></span>
-      </div>
-      <nav aria-label="Footer">
-        <a href="/overview">Docs</a>
-        <a href={repoUrl} rel="noopener">GitHub</a>
-      </nav>
-    </div>
-  </footer>
+  <LandingFooter slot="footer" package={apiOidcPackage} />
 </PageLayout>
