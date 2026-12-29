@@ -22,8 +22,14 @@ internal static class TrustedIssuerResolver
 
     private static IReadOnlyList<TrustedIssuer> Resolve(TrustedIssuerOptions options, int index, out List<string> failures)
     {
-        failures = [];
         var path = $"{ApiOidcOptions.SectionName}:Issuers:{index}";
+        failures = IgnoredSettings(options)
+            .Select(setting => $"{path}:{setting} is not used by the {options.Preset} preset, so it would not restrict anything. Use RequiredClaims, or remove it.")
+            .ToList();
+        // A claim without values looks like a rule but would let every token past.
+        failures.AddRange(options.RequiredClaims
+            .Where(claim => !HasValues(claim.Value))
+            .Select(claim => $"{path}:RequiredClaims:{claim.Key} must list at least one allowed value."));
         var rules = new List<ClaimRule>();
         string? issuer;
         string? audience = options.Audience;
@@ -175,7 +181,6 @@ internal static class TrustedIssuerResolver
             failures.Add($"{path}:MetadataAddress must be an https URL.");
 
         rules.AddRange(options.RequiredClaims
-            .Where(claim => HasValues(claim.Value))
             .Select(claim => Rule([claim.Key], claim.Value, StringComparison.Ordinal)));
 
         if (failures.Count > 0)
@@ -198,6 +203,36 @@ internal static class TrustedIssuerResolver
             },
         ];
     }
+
+    /// <summary>
+    ///     The settings that are filled in but belong to another preset. Most of them narrow who gets in, so skipping
+    ///     one in silence would let in more than the configuration says.
+    /// </summary>
+    private static IEnumerable<string> IgnoredSettings(TrustedIssuerOptions options)
+    {
+        (string Name, bool IsSet, IssuerPreset[] Presets)[] settings =
+        [
+            // The other presets say themselves what to set in place of Issuer.
+            (nameof(options.Issuer), HasValue(options.Issuer),
+                [IssuerPreset.Custom, IssuerPreset.GitLab, IssuerPreset.GoogleCloud, IssuerPreset.Azure]),
+            (nameof(options.Team), HasValue(options.Team), [IssuerPreset.Vercel]),
+            (nameof(options.IssuerMode), options.IssuerMode != VercelIssuerMode.Team, [IssuerPreset.Vercel]),
+            (nameof(options.Projects), HasValues(options.Projects), [IssuerPreset.Vercel, IssuerPreset.GitLab]),
+            (nameof(options.Owner), HasValue(options.Owner), [IssuerPreset.GitHubActions]),
+            (nameof(options.Repositories), HasValues(options.Repositories), [IssuerPreset.GitHubActions]),
+            (nameof(options.Namespace), HasValue(options.Namespace), [IssuerPreset.GitLab]),
+            (nameof(options.Host), HasValue(options.Host), [IssuerPreset.GitLab]),
+            (nameof(options.Refs), HasValues(options.Refs), [IssuerPreset.GitHubActions, IssuerPreset.GitLab]),
+            (nameof(options.ServiceAccounts), HasValues(options.ServiceAccounts), [IssuerPreset.GoogleCloud]),
+            (nameof(options.TenantId), HasValue(options.TenantId), [IssuerPreset.Azure]),
+            (nameof(options.PrincipalIds), HasValues(options.PrincipalIds), [IssuerPreset.Azure]),
+            (nameof(options.Environments), HasValues(options.Environments),
+                [IssuerPreset.Vercel, IssuerPreset.GitHubActions, IssuerPreset.GitLab]),
+        ];
+        return settings.Where(setting => setting.IsSet && !setting.Presets.Contains(options.Preset)).Select(setting => setting.Name);
+    }
+
+    private static bool HasValue(string? value) => !string.IsNullOrWhiteSpace(value);
 
     private static ClaimRule Rule(
         IReadOnlyList<string> claimNames,

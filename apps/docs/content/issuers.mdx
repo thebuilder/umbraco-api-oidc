@@ -16,6 +16,9 @@ Each entry in `Issuers` is one source of tokens. A token is accepted when its is
 | `AllowPreview`   | Whether the token also unlocks draft content, as the API key does. Defaults to `true`. |
 | `MetadataAddress`| Where the issuer publishes its keys. Defaults to `{issuer}/.well-known/openid-configuration`. |
 
+The site refuses to start when an entry has a setting its preset does not use, such as `Refs` on Vercel,
+or a required claim without values. Both would otherwise let in more than the entry says.
+
 ## Vercel
 
 See Vercel's [OIDC federation docs](https://vercel.com/docs/oidc) for how tokens are issued and what they contain.
