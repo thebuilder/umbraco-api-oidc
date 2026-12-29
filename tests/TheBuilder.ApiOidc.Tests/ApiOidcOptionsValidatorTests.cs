@@ -180,6 +180,45 @@ public sealed class ApiOidcOptionsValidatorTests
     public void Requires_claims_on_a_custom_issuer() =>
         Assert.False(IsValid(new TrustedIssuerOptions { Issuer = "https://accounts.google.com", Audience = "https://cms.example.com" }));
 
+    /// <summary>Refs on Vercel is the likely one: it reads as "only main", and used to let every branch in.</summary>
+    [Fact]
+    public void Refuses_a_setting_that_belongs_to_another_preset()
+    {
+        var vercel = FakeIssuers.Vercel();
+        vercel.Refs = ["refs/heads/main"];
+        var github = FakeIssuers.GitHub();
+        github.Projects = ["site"];
+        var google = FakeIssuers.GoogleCloud();
+        google.Environments = ["production"];
+
+        var result = new ApiOidcOptionsValidator().Validate(null, FakeIssuers.Options([vercel, github, google]));
+
+        Assert.Collection(
+            result.Failures!,
+            failure => Assert.StartsWith("ApiOidc:Issuers:0:Refs is not used by the Vercel preset", failure, StringComparison.Ordinal),
+            failure => Assert.StartsWith("ApiOidc:Issuers:1:Projects is not used by the GitHubActions preset", failure, StringComparison.Ordinal),
+            failure => Assert.StartsWith("ApiOidc:Issuers:2:Environments is not used by the GoogleCloud preset", failure, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Ignores_a_blank_setting_of_another_preset()
+    {
+        var vercel = FakeIssuers.Vercel();
+        vercel.Refs = [""];
+        vercel.Owner = " ";
+
+        Assert.True(IsValid(vercel));
+    }
+
+    [Fact]
+    public void Refuses_a_required_claim_without_values()
+    {
+        var vercel = FakeIssuers.Vercel();
+        vercel.RequiredClaims = new() { ["plan"] = [] };
+
+        Assert.False(IsValid(vercel));
+    }
+
     [Fact]
     public void Requires_an_https_issuer() =>
         Assert.False(IsValid(new TrustedIssuerOptions
