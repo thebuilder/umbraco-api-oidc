@@ -2,7 +2,7 @@
 title: Quickstart
 description: Install API OIDC, trust your platform's tokens, and send the first one to the Delivery API.
 seo:
-  image: /og/quickstart.png
+  image: /og/v2/quickstart.png
 ---
 
 1. Install the package in your Umbraco site:

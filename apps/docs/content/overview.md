@@ -4,7 +4,7 @@ description: Let frontends call the Umbraco Delivery API and your own endpoints 
 sidebar:
   label: Overview
 seo:
-  image: /og/overview.png
+  image: /og/v2/overview.png
 ---
 
 A private Delivery API is protected by a single API key. Every frontend shares it, and rotating it means updating every project at the same time. Most hosting and CI platforms can instead give each workload a short-lived token, signed by the platform, that says which project or repository it came from. This package lets Umbraco accept those tokens on the Delivery API and on [your own endpoints](/custom-endpoints).

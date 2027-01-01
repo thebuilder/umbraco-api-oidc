@@ -2,7 +2,7 @@
 title: Configuration
 description: The settings that apply to every issuer, and why the token has its own header.
 seo:
-  image: /og/configuration.png
+  image: /og/v2/configuration.png
 ---
 
 These settings sit directly under `ApiOidc`, beside `Issuers`, and apply to every issuer.
