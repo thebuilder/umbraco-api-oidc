@@ -2,7 +2,7 @@
 title: License
 description: License for API OIDC.
 seo:
-  image: /og/license.png
+  image: /og/v2/license.png
 ---
 
 API OIDC is available under the MIT License.

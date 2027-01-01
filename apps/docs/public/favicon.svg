@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 220 220">
+  <!-- logo-mark.svg redrawn for 16px: no glow, less margin and a bolder check. -->
+  <linearGradient id="shield" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#5468e8"/>
+    <stop offset=".52" stop-color="#9657d2"/>
+    <stop offset="1" stop-color="#d452a8"/>
+  </linearGradient>
+  <path d="M128 20Q134 20 140 22L206 46Q220 51 220 66V116Q220 190 136 232Q128 236 120 232Q36 190 36 116V66Q36 51 50 46L116 22Q122 20 128 20Z" fill="url(#shield)"/>
+  <path d="M84 124L116 156L174 96" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
